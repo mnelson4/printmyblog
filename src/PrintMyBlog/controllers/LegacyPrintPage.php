@@ -162,7 +162,7 @@ class LegacyPrintPage extends BaseController
                     $taxonomy_object = reset($matching_taxonomy_objects);
                     $term_objects = get_terms(
                         array(
-                            'include' => implode(',', array_map('intval', $terms_ids)),
+                            'include' => implode(',', array_map('intval', (array) $terms_ids)),
                             'hide_empty' => false,
                         )
                     );
@@ -281,8 +281,9 @@ class LegacyPrintPage extends BaseController
         }
         $order = $this->getFromRequest($order_var_to_use, 'asc');
         $statuses = $this->getFromRequest('statuses', ['publish', 'password', 'private', 'future']);
+        // A single status (eg "statuses=publish") comes in as a string.
         $statuses = array_filter(
-            $statuses,
+            (array) $statuses,
             function ($input) {
                 return in_array($input, ['draft', 'pending', 'private', 'password', 'publish', 'future', 'trash'], true);
             }
@@ -307,7 +308,8 @@ class LegacyPrintPage extends BaseController
             'foogallery' => function_exists('foogallery_fs'),
             'is_user_logged_in' => is_user_logged_in(),
             'format' => $this->getFromRequest('format', 'print'),
-            'statuses' => $statuses,
+            // Re-index so it's always a JS array, even if some statuses were filtered out.
+            'statuses' => array_values($statuses),
             'author' => $this->getFromRequest('pmb-author', null),
             'post' => $this->getFromRequest('pmb-post', null),
             'order' => $order,
